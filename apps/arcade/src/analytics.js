@@ -1,4 +1,5 @@
 const MEASUREMENT_ID = 'G-H8EMFYZLZZ';
+const GA_ROLLUP_ID = 'G-S3SWEL5RC8'; // shared integ.life rollup property (all sites, split by hostname)
 const PRODUCTION_HOSTNAME = 'fitness.integ.life';
 
 function reportPath(pathname) {
@@ -22,4 +23,5 @@ export function installGoogleAnalytics() {
   const pageLocation = new URL(reportPath(location.pathname), location.origin).href;
   window.gtag('js', new Date());
   window.gtag('config', MEASUREMENT_ID, { page_location: pageLocation });
+  window.gtag('config', GA_ROLLUP_ID, { page_location: pageLocation });
 }
