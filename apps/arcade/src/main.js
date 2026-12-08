@@ -4,7 +4,7 @@ import {mountGameShareButton} from './game-sharing.js';
 import '../../../packages/gameplay/language.css';
 import {mountAccountNav,renderShared} from './account.js';
 import {mountTrackingLoader} from './tracking-loader.js';
-import {brandLink} from './brand.js';
+import {brandLink, SITE_URL} from './brand.js';
 import './style.css';
 import './landing.css';
 import {games} from './games.js';
@@ -64,6 +64,9 @@ else if(path==='/shared')renderShared(document.querySelector('#content'));
 else if(path==='/gallery')renderGallery(document.querySelector('#content'));
 else renderClip(document.querySelector('#content'),path.split('/')[2]);
 }else home();
+// index.html ships the home canonical; route pages served from the same shell point at themselves.
+const canonical=document.querySelector('link[rel="canonical"]');
+if(canonical)canonical.href=SITE_URL+(path.replace(/\/+$/,'')||'/');
 
 mountAccountNav();
 

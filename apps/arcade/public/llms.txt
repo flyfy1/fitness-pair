@@ -1,0 +1,22 @@
+# Hopmodo
+
+> Hopmodo (https://fitness.integ.life/) is an arcade of movement games for kids and adults, part of Integ.Life. You play with your body in front of the camera: squat, jump, lean and raise a hand. No login is needed to play, and camera tracking stays on your device.
+
+## Featured games
+
+- [Motion Quest](https://fitness.integ.life/play/motion-quest): squat to charge a spell, stand to cast it; repel five approaching guardians. The recommended first game ("five squats").
+- [Push-up Flight](https://fitness.integ.life/play/plank-flight): your head guides a tiny helicopter; lower down and push up to move through gates, or use the pointer demo.
+- [Jump Game](https://fitness.integ.life/play/jump-game): stand still to calibrate, confirm, then jump to clear the cacti.
+
+Other camera games: Brick Pulse AR, Pixel Defense AR, Perfect Stack AR, Orbit Knife AR, Bubble Pop AR, Fruit Orbit AR.
+
+## Replays and sharing
+
+- Camera games record a replay of each round, stored only in this browser (latest two videos). Players can watch, download, or make a short share copy.
+- A clip is uploaded only when the player explicitly publishes it to the [gallery](https://fitness.integ.life/gallery) or as a private link, after confirming permission from everyone shown.
+- Signed-in Integ.Life accounts get 2 GB for shared videos; anonymous shares expire after seven days.
+
+## Links
+
+- [Hopmodo](https://fitness.integ.life/)
+- [Integ.Life](https://integ.life/)
