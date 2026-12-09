@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fitness.integ.life/</loc></url>
-  <url><loc>https://fitness.integ.life/play/motion-quest</loc></url>
-  <url><loc>https://fitness.integ.life/play/plank-flight</loc></url>
-  <url><loc>https://fitness.integ.life/play/jump-game</loc></url>
-  <url><loc>https://fitness.integ.life/gallery</loc></url>
+  <url><loc>https://fitness.integ.life/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://fitness.integ.life/play/motion-quest</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://fitness.integ.life/play/plank-flight</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://fitness.integ.life/play/jump-game</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://fitness.integ.life/gallery</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>
