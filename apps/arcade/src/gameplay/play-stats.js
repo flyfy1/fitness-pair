@@ -22,7 +22,8 @@ export function createPlayTracker({gameId, playerId, send, now=Date.now, clock=(
 }
 
 let fallbackPlayer;
-export function mountPlayStats(game,runtime,{doc=document,win=window}={}) {
+// onRound('game_start' | 'game_complete'): a round began playing / reached its complete phase (analytics hook).
+export function mountPlayStats(game,runtime,{doc=document,win=window,onRound=null}={}) {
  let playerId;try{playerId=win.localStorage.getItem('hopmodo.player');if(!/^[0-9a-f-]{36}$/.test(playerId||'')){playerId=crypto.randomUUID();win.localStorage.setItem('hopmodo.player',playerId);}}catch{playerId=fallbackPlayer??=crypto.randomUUID();}
  const pending=new Map();let sending=false,disposed=false;
  async function drain(){
@@ -32,7 +33,7 @@ export function mountPlayStats(game,runtime,{doc=document,win=window}={}) {
    if(!response.ok)break;if(pending.get(id)===body)pending.delete(id);
   }}catch{/* Retry cumulative snapshots on the next heartbeat. */}finally{sending=false;}
  }
- const tracker=createPlayTracker({gameId:game.id,playerId,send(body){pending.set(body.id,body);if(pending.size>20)pending.delete(pending.keys().next().value);void drain();}});
+ const tracker=createPlayTracker({gameId:game.id,playerId,send(body){if(body.sequence===1)onRound?.('game_start');if(body.endReason==='completed')onRound?.('game_complete');pending.set(body.id,body);if(pending.size>20)pending.delete(pending.keys().next().value);void drain();}});
  const observe=()=>tracker.observe(runtime.readFrame(),!doc.hidden);
  const change=()=>{tracker.visibility(!doc.hidden);observe();};
  const unsubscribe=runtime.subscribe(observe),poll=setInterval(observe,250),heartbeat=setInterval(()=>{tracker.flush();void drain();},15000);
