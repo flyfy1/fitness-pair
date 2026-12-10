@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {camera} from './start-camera-fixture.js';
+import {chooseLanguage} from './site-language.js';
 test('camera categories expose all eight upper-body games and preserve full-body and pointer distinctions',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Upper body',exact:true}).click();
  await expect(page.locator('.game-card:visible')).toHaveCount(8);
@@ -8,7 +9,7 @@ test('camera categories expose all eight upper-body games and preserve full-body
  await expect(page.locator('.game-card:visible')).toHaveCount(1);await expect(page.locator('.game-card:visible')).toContainText('Motion Quest');
  await page.getByRole('button',{name:'All games',exact:true}).click();await page.locator('#other-games').evaluate(el=>el.open=true);
  await expect(page.locator('.game-card:visible')).toHaveCount(10);
- await page.locator('#site-language').selectOption('zh');await page.getByRole('button',{name:'上半身',exact:true}).click();
+ await chooseLanguage(page,'zh');await page.getByRole('button',{name:'上半身',exact:true}).click();
  await expect(page.locator('.game-card:visible')).toHaveCount(8);
  await page.locator('.game-art[href="/play/ar-bubble"]').click();
  await expect(page.locator('.guide-framing')).toContainText('髋部和腿');await expect(page.locator('.guide-setup')).toContainText('双手靠拢');

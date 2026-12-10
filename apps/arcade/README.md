@@ -198,11 +198,23 @@ See [the experience review](../../docs/game-entry-review.md) and the
 
 The homepage recommends Motion Quest with a direct **Start five squats** action.
 It reuses the game's illustrated guide and remembered skip choice; opening the
-guide never requests a camera. Mobile navigation uses two compact rows with
-44px targets. Games precede the decorative playground, whose image loads lazily,
+guide never requests a camera. Games precede the decorative playground, whose image loads lazily,
 and the build story lives in a collapsed **About Hopmodo** section. English and
 Simplified Chinese retain the same path. The existing shared entry and readiness
 flow remain responsible for camera permission, calibration and countdown.
+
+## Integ.Life family bar
+
+Since 2026-12-10 the arcade pages (home, gallery, clips, account, concept previews)
+use the shared Integ.Life top bar, `@integ-life/ui` 0.8.3 (`vendor/` tarball,
+static `<integ-family-bar product="fitness">`, wired in `src/family-bar.js`):
+product switcher and Hopmodo wordmark on the left; two icon actions (Let’s play,
+The gallery); signed out, the English / 简体中文 selector and Sign in; signed in,
+one avatar menu with My shared clips, My clips, language, the family Notification
+settings link and Log out (the existing
+`POST /api/auth/logout`). There is no theme selector (the arcade is light-only).
+The bar is 57px on desktop and 48px at 700px or less. Playable game pages stay
+full-screen without the bar; their control panel keeps its own selector.
 
 Acceptance covers 320px and 390px first-screen entry in both languages, tutorial
 focus restoration without camera access, loader recovery at 320/390/768/1440px,

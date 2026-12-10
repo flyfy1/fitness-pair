@@ -31,6 +31,7 @@
     "build:motion-quest": "npm run build --workspace @fitness-pair/motion-quest"
   },
   "dependencies": {
+    "@integ-life/ui": "file:vendor/integ-life-ui-0.8.3.tgz",
     "mediabunny": "1.56.2"
   }
 }

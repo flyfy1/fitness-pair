@@ -1,12 +1,13 @@
-import {languageControl, localizeDocument} from '../../../packages/gameplay/localize-dom.js';
+import {localizeDocument} from '../../../packages/gameplay/localize-dom.js';
 import {saveLanguage} from '../../../packages/gameplay/locale.js';
 import {mountGameShareButton} from './game-sharing.js';
 import '../../../packages/gameplay/language.css';
-import {mountAccountNav,renderShared} from './account.js';
+import {renderShared} from './account.js';
 import {mountTrackingLoader} from './tracking-loader.js';
 import {brandLink, SITE_URL} from './brand.js';
 import './style.css';
 import './landing.css';
+import {familyBarMarkup, mountFamilyBar} from './family-bar.js';
 import {games} from './games.js';
 import {renderGameStats} from './admin-stats.js';
 import {mountPlayStats} from './gameplay/play-stats.js';
@@ -18,7 +19,8 @@ import {installGoogleAnalytics} from './analytics.js';
 installGoogleAnalytics();
 const app=document.querySelector('#app');
 const arrow='<span aria-hidden="true">↗</span>';
-const nav=()=>`<a class="skip" href="#main">Skip to content</a><header class="nav"><a class="brand" href="/" aria-label="Hopmodo home">${brandLink()}</a><nav aria-label="Main navigation"><a href="/gallery" data-i18n="landing.gallery">The gallery</a></nav><span data-account-nav></span><a class="nav-play" href="/#arcade">Let’s play ${arrow}</a></header>`;
+// The shared Integ.Life bar replaces the old header; gallery and play are its two app actions.
+const nav=()=>`<a class="skip" href="#main">Skip to content</a>${familyBarMarkup()}`;
 const footer=()=>`<footer class="footer"><a class="brand" href="/" aria-label="Hopmodo home">${brandLink()}</a><p>Get moving. Have fun.</p><div><a href="/library" data-i18n="landing.myClips">My clips</a><a href="/shared" data-i18n="landing.mySharedClips">My shared clips</a><a href="/gallery">Gallery</a><a href="/#built">About Hopmodo</a></div></footer>`;
 const gameCard=g=>`<article class="game-card ${g.color}" data-control-category="${g.controlProfile.category}"><a class="game-art" href="/play/${g.id}" aria-label="${g.kind==='concept'?'Try the concept':'Play'} ${g.title}">${g.cover?`<img src="${g.cover.src}" alt="${g.cover.alt}" width="1536" height="1024" loading="lazy" decoding="async">`:g.poster?`<span class="game-poster" aria-hidden="true">${g.poster}</span>`:`<canvas data-preview="${g.preview||g.id}" width="720" height="480" role="img" aria-label="${g.title} illustrated game preview"></canvas>`}<span class="game-status">${g.kind==='playable'?'Ready to play':'Concept preview'}</span><span class="launch" aria-hidden="true">↗</span></a><div class="game-info"><p class="game-meta">${g.label}</p><p class="control-category">${g.controlProfile.label}</p><h3 translate="no"><a href="/play/${g.id}">${g.title}</a></h3><p>${g.action}</p><a class="text-link" href="/play/${g.id}">${g.kind==='concept'?'Try the concept':'Play now'} <span>→</span></a></div></article>`;
 function home(){
@@ -68,8 +70,5 @@ else renderClip(document.querySelector('#content'),path.split('/')[2]);
 const canonical=document.querySelector('link[rel="canonical"]');
 if(canonical)canonical.href=SITE_URL+(path.replace(/\/+$/,'')||'/');
 
-mountAccountNav();
-
-const navigation = document.querySelector('header.nav');
-if (navigation) navigation.insertBefore(languageControl(document, 'site-language'), navigation.querySelector('.nav-play'));
+mountFamilyBar();
 localizeDocument();

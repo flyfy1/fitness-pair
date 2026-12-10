@@ -134,7 +134,7 @@ test('anonymous player publishes public video, a friend watches, and the origina
  await page.goto('/library');const clip=await localClip(page);await page.reload();
  await page.getByRole('button',{name:'Upload & share'}).click();
  await expect(page.getByText('Upload without an account:',{exact:false})).toBeVisible();
- await expect(page.getByRole('combobox')).toHaveCount(0);
+ await expect(page.locator('main').getByRole('combobox')).toHaveCount(0);
  expect(objects.has('videos/'+clip.id)).toBe(false);
  await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Upload this clip'}).click();
  await expect(page.getByText('Public in the gallery.',{exact:false})).toBeVisible();

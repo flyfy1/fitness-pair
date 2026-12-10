@@ -62,15 +62,6 @@ export function storageLabel(bytes) {
   if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(1)} KB`;
   return bytes < 1_000_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${(bytes / 1_000_000_000).toFixed(2)} GB`;
 }
-export async function mountAccountNav() {
-  const element = document.querySelector('[data-account-nav]');
-  if (!element) return;
-  try {
-    const session = await getSession();
-    if (!session.enabled) return;
-    element.innerHTML = `<a class="account-link" href="${session.user ? '/shared' : loginURL()}">${session.user ? 'My shared clips' : 'Log in'}</a>`;
-  } catch { element.innerHTML = '<a class="account-link" href="/shared">My account</a>'; }
-}
 export async function removeSharedClip(id, legacyKey) {
   const session = await getSession();
   await accountAPI('/api/clips/' + encodeURIComponent(id), {method: 'DELETE', headers: legacyKey ?

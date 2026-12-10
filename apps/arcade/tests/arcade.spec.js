@@ -1,6 +1,7 @@
 import {startPreview,finishPreview} from './motion-preview.js';
 import {SITE_URL} from '../src/brand.js';
 import {openReplay} from './open-replay.js';
+import {chooseLanguage} from './site-language.js';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {syntheticCamera,confirmWithHand} from '../../camera-start/tests/browser/synthetic-camera.js';
@@ -27,9 +28,9 @@ test('first game stays reachable on small screens and opens a guide without came
  for(const width of [320,390]){
   await page.setViewportSize({width,height:740});await page.goto('/');
   for(const language of ['en','zh']){
-   await page.locator('#site-language').selectOption(language);
+   await chooseLanguage(page,language);
    const start=page.locator('.first-game .hero-cta');await expect(start).toBeInViewport({ratio:1});
-   expect((await page.locator('header.nav').boundingBox()).height).toBeLessThanOrEqual(110);
+   expect((await page.locator('.il-family-bar').boundingBox()).height).toBe(48);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    if(width===390&&language==='en')await page.screenshot({path:info.outputPath('first-play-mobile.png')});
    await start.click();await expect(page.getByRole('dialog')).toBeVisible();

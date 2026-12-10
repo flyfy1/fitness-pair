@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {chooseLanguage} from './site-language.js';
 const id='c9125bc1-8659-4f6f-9889-b049e0247852';
 const fixture={id,title:'Synthetic demo <clip>',game:'motion-quest',source:'synthetic',expiresAt:Date.UTC(2030,0,2)};
 async function setup(page,visibility='public',blocked=false){
@@ -29,7 +30,7 @@ test('public clip shares a full message and opens platform URLs only after a cli
   expect(await popup.evaluate(()=>window.opener)).toBeNull();await popup.close();
  }
  expect(destinations).toHaveLength(3);
- await page.locator('#site-language').selectOption('zh');
+ await chooseLanguage(page,'zh');
  await expect(panel.locator('textarea')).toHaveValue(/观看我的视频：/);
  const x=panel.locator('a[href*="x.com/intent"]');
  expect(new URL(await x.getAttribute('href')).searchParams.get('text')).toBe(await panel.locator('textarea').inputValue());
@@ -44,7 +45,7 @@ test('private full link survives copying and native sharing; no social platform 
 });
 test('language changes refresh private messages while preserving the title, expiry and access token',async({page})=>{
  await setup(page,'private');await page.goto('/clips/'+id+'?share=synthetic%2Bfriend%3D');
- await page.locator('#site-language').selectOption('zh');
+ await chooseLanguage(page,'zh');
  const panel=page.locator('.share-message');
  await expect(panel.getByRole('heading',{name:'私密分享给朋友'})).toBeVisible();
  await expect(panel.locator('textarea')).toHaveValue(/观看我的视频：/);
@@ -54,7 +55,7 @@ test('language changes refresh private messages while preserving the title, expi
  expect(copied).toContain('有效期至 2030-01-02');
  expect(copied).toContain('share=synthetic%2Bfriend%3D');
  expect(copied).toContain('请不要转发给其他人');
- await page.locator('#site-language').selectOption('en');
+ await chooseLanguage(page,'en');
  await expect(panel.locator('textarea')).toHaveValue(/Watch my video:/);
  await panel.getByRole('button',{name:'Share',exact:true}).click();
  const shared=await page.evaluate(()=>window.sharedMessage);
@@ -87,7 +88,7 @@ test('local clip offers attachment text and private upload immediately offers th
  },fixture);
  await page.reload();const card=page.locator('.clip-card');
  await card.getByRole('button',{name:'Copy message',exact:true}).click();expect(await page.evaluate(()=>window.copied)).toContain('attachment');expect(await page.evaluate(()=>window.copied)).not.toContain('/clips/');expect(uploads).toBe(0);
- await page.locator('#site-language').selectOption('zh');
+ await chooseLanguage(page,'zh');
  await card.getByRole('button',{name:'上传并分享',exact:true}).click();
  await expect(card.getByText('每个视频最大可上传 200 MB。')).toBeVisible();
  await card.getByRole('combobox',{name:'有效期',exact:true}).selectOption('never');

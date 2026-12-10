@@ -21,7 +21,8 @@ host, even if localStorage is blocked; reload persistence requires browser stora
 Other open tabs follow native storage notifications. Account synchronization is
 outside this feature.
 
-The main menu exposes a keyboard-accessible English / 简体中文 selector. The shared
+The Integ.Life family bar exposes a keyboard-accessible English / 简体中文 selector
+(in the avatar menu when signed in). The shared
 game control panel owns the equivalent selector while playing. Standalone game
 builds use the same helper. Changing language updates presentation and speech
 without recreating game sessions, camera tracks or recording output streams.

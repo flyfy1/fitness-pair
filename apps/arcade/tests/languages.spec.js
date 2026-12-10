@@ -1,4 +1,5 @@
 import {openReplay} from './open-replay.js';
+import {chooseLanguage,siteLanguage} from './site-language.js';
 import {camera} from './start-camera-fixture.js';
 import {syntheticCamera,confirmWithHand} from '../../camera-start/tests/browser/synthetic-camera.js';
 import {test,expect} from '@playwright/test';
@@ -9,13 +10,13 @@ test.describe('site language',()=>{
  test('all visible guide steps and diagrams translate and restore their English source',async({page})=>{
   await page.goto('/');
   for(const id of ['motion-quest','plank-flight','jump-game']){
-   await page.locator('#site-language').selectOption('zh');
+   await chooseLanguage(page,'zh');
    await page.locator(`a.game-art[href="/play/${id}"]`).click();
    const dialog=page.locator('dialog[open]'),guide=gameGuides[id];
    await expect(dialog.locator('.guide-setup h3')).toHaveText(/[\u3400-\u9fff]/);
    for(const text of [guide.goal,guide.setup,guide.pause,...guide.steps.flat(),...guide.tiles.map(tile=>tile[1])])await expect(dialog).not.toContainText(text);
    await dialog.locator('.guide-close').click();
-   await page.locator('#site-language').selectOption('en');
+   await chooseLanguage(page,'en');
    await page.locator(`a.game-art[href="/play/${id}"]`).click();
    for(const text of [guide.goal,guide.setup,guide.pause,...guide.steps.flat()])await expect(dialog).toContainText(text);
    await dialog.locator('.guide-close').click();
@@ -25,24 +26,24 @@ test.describe('site language',()=>{
   await page.route('**/api/auth/session',route=>route.fulfill({json:{enabled:true,user:null}}));
   await page.goto('/shared?login=expired');
   await expect(page.locator('[data-account-body]')).not.toContainText('Your login attempt expired. Please start again.');
-  await page.locator('#site-language').selectOption('en');
+  await chooseLanguage(page,'en');
   await expect(page.locator('[data-account-body]')).toContainText('Your login attempt expired. Please start again.');
   await page.route('**/api/auth/session',route=>route.fulfill({json:{enabled:true,user:{email:'synthetic@example.test'}}}));
   await page.route('**/api/account/clips',route=>route.fulfill({status:503,json:{error:'The gallery could not load. Please retry.'}}));
-  await page.locator('#site-language').selectOption('zh');await page.reload();
+  await chooseLanguage(page,'zh');await page.reload();
   await expect(page.locator('[data-account-body] .empty-state')).toBeVisible();
   await expect(page.locator('[data-account-body]')).not.toContainText('The gallery could not load. Please retry.');
-  await page.locator('#site-language').selectOption('en');
+  await chooseLanguage(page,'en');
   await expect(page.locator('[data-account-body]')).toContainText('The gallery could not load. Please retry.');
  });
  test('browser default, full menus, guide, game and library follow the saved choice',async({page})=>{
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
-  await expect(page.locator('#site-language')).toHaveValue('zh');
+  await expect(siteLanguage(page)).toHaveValue('zh');
   expect(await page.evaluate(()=>localStorage.getItem('hopmodo.language'))).toBeNull();
-  for(const link of await page.locator('nav a').all())expect(await link.innerText()).toMatch(/[\u3400-\u9fff]/);
+  for(const action of await page.locator('integ-family-bar .il-action').all())expect(await action.getAttribute('aria-label')).toMatch(/[\u3400-\u9fff]/);
   await page.locator('a.game-art[href="/play/motion-quest"]').click();
-  await expect(page.locator('dialog')).toBeVisible();
+  await expect(page.locator('dialog.game-guide')).toBeVisible();
   expect(await page.locator('.guide-goal').innerText()).toMatch(/[\u3400-\u9fff]/);
   await page.locator('dialog a.primary').click();
   const game=page.frameLocator('#game-frame');
@@ -54,9 +55,9 @@ test.describe('site language',()=>{
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await expect(game.locator('#start')).toContainText('Enable camera');
   await page.goto('/library');
-  await expect(page.locator('#site-language')).toHaveValue('en');
-  await page.locator('#site-language').selectOption('zh');await page.reload();
-  await expect(page.locator('#site-language')).toHaveValue('zh');
+  await expect(siteLanguage(page)).toHaveValue('en');
+  await chooseLanguage(page,'zh');await page.reload();
+  await expect(siteLanguage(page)).toHaveValue('zh');
   expect(await page.locator('main h1').innerText()).toMatch(/[\u3400-\u9fff]/);
  });
  test('storage denied still synchronizes initial language with the parent and retains it during flight',async({page})=>{
@@ -80,9 +81,9 @@ test.describe('site language',()=>{
   for(const width of [320,390]){
    await page.setViewportSize({width,height:844});await page.goto('/');
    for(const lang of ['zh','en']){
-    await page.locator('#site-language').selectOption(lang);
-    await expect(page.locator('#site-language')).toBeInViewport();
-    for(const link of await page.locator('nav a').all())await expect(link).toBeInViewport();
+    await chooseLanguage(page,lang);
+    await expect(siteLanguage(page)).toBeInViewport();
+    for(const action of await page.locator('integ-family-bar .il-action').all())await expect(action).toBeInViewport();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    }
    await page.screenshot({path:info.outputPath(`menu-${width}.png`)});
@@ -138,11 +139,11 @@ test.describe('site language',()=>{
   await page.route('**/api/auth/session',route=>route.fulfill({json:{enabled:true,user:null}}));
   await page.goto('/shared');
   await expect(page.locator('a[href^="/api/auth/start"]').first()).toHaveAttribute('href',/lang=zh-CN/);
-  await page.locator('#site-language').selectOption('en');
+  await chooseLanguage(page,'en');
   await expect(page.locator('a[href^="/api/auth/start"]').first()).toHaveAttribute('href',/lang=en/);
   await page.route('**/api/clips/550e8400-e29b-41d4-a716-446655440000',route=>route.fulfill({json:{id:'550e8400-e29b-41d4-a716-446655440000',title:'The arcade',game:'motion-quest',expiresAt:Date.now()+86400000,source:'synthetic'}}));
   await page.goto('/clips/550e8400-e29b-41d4-a716-446655440000');
-  await page.locator('#site-language').selectOption('zh');
+  await chooseLanguage(page,'zh');
   await expect(page.locator('main h1')).toHaveText('The arcade');
   await page.route('**/api/clips',route=>route.fulfill({json:{enabled:true,clips:[{id:'550e8400-e29b-41d4-a716-446655440000',title:'The arcade',game:'motion-quest',source:'synthetic'}]}}));
   await page.goto('/gallery');await expect(page.locator('.clip-card h3')).toHaveText('The arcade');
@@ -150,5 +151,5 @@ test.describe('site language',()=>{
 });
 test.describe('unsupported browser language',()=>{
  test.use({locale:'fr-FR'});
- test('falls back to English',async({page})=>{await page.goto('/');await expect(page.locator('#site-language')).toHaveValue('en');await expect(page.locator('html')).toHaveAttribute('lang','en');});
+ test('falls back to English',async({page})=>{await page.goto('/');await expect(siteLanguage(page)).toHaveValue('en');await expect(page.locator('html')).toHaveAttribute('lang','en');});
 });
