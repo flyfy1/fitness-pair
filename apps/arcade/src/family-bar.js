@@ -5,6 +5,7 @@ import '@integ-life/ui/static';
 import '@integ-life/ui/styles.css';
 import {readLanguage, saveLanguage, subscribeLanguage} from '../../../packages/gameplay/locale.js';
 import {message} from '../../../packages/gameplay/i18n.js';
+import {addFeedback} from './feedback-bar.js';
 import {accountAPI, getSession, loginURL} from './account.js';
 
 const svg = paths => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -17,6 +18,14 @@ export function mountFamilyBar() {
   const bar = document.querySelector('integ-family-bar');
   if (!bar) return;
   let session = null;
+  // Feedback in words, then the two icon links as one slot (the bar keeps two slots on a phone).
+  // The report names the kind of page: an address or title here can identify somebody's clip.
+  const page = `/${location.pathname.split('/')[1] || ''}`;
+  const place = page === '/play' ? location.pathname : page;
+  const paintFeedback = addFeedback(bar, {lang: readLanguage, item: () => `Hopmodo ${place}`, path: () => place});
+  const links = document.createElement('div');
+  links.className = 'il-actions';
+  bar.querySelector('[data-il-actions]').append(links);
   async function signOut() {
     try {
       await accountAPI('/api/auth/logout', {method: 'POST', headers: {'X-CSRF-Token': session?.csrfToken || ''}});
@@ -27,10 +36,9 @@ export function mountFamilyBar() {
     const language = readLanguage();
     bar.setAttribute('locale', language);
     bar.language = {value: language, options: [{value: 'en', label: 'English'}, {value: 'zh', label: '简体中文'}], onChange: value => saveLanguage(value)};
-    bar.actions = [
-      {id: 'play', label: message('landing.letsPlay'), icon: playIcon, href: '/#arcade'},
-      {id: 'gallery', label: message('landing.gallery'), icon: galleryIcon, href: '/gallery'},
-    ];
+    links.innerHTML = [['/#arcade', message('landing.letsPlay'), playIcon], ['/gallery', message('landing.gallery'), galleryIcon]]
+      .map(([href, label, icon]) => `<a class="il-control il-action" href="${href}" title="${label}" aria-label="${label}">${icon}</a>`).join('');
+    paintFeedback();
     if (session?.user) {
       bar.signIn = null;
       bar.account = {
